@@ -1,0 +1,17 @@
+# Compiled Java classes
+/out/
+*.class
+
+# Personal /teach study workspace (keep local only)
+/MISSION.md
+/NOTES.md
+/RESOURCES.md
+/learning-records/
+/lessons/
+/reference/
+/assets/
+
+# OS and Office temp files
+Thumbs.db
+.DS_Store
+~$*

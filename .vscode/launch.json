@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run UDP Server (ServerFrame)",
+      "request": "launch",
+      "mainClass": "ptit.ltm.detai11.server.ServerFrame",
+      "vmArgs": "--enable-native-access=ALL-UNNAMED"
+    },
+    {
+      "type": "java",
+      "name": "Run UDP Client (ClientFrame)",
+      "request": "launch",
+      "mainClass": "ptit.ltm.detai11.client.ClientFrame",
+      "vmArgs": "--enable-native-access=ALL-UNNAMED"
+    },
+    {
+      "type": "java",
+      "name": "Run Web Monitor Headless (8091)",
+      "request": "launch",
+      "mainClass": "ptit.ltm.detai11.server.WebMonitorServer",
+      "args": "--headless-monitor --port 8091",
+      "vmArgs": "--enable-native-access=ALL-UNNAMED"
+    },
+    {
+      "type": "java",
+      "name": "Run DeTai11TestSuite",
+      "request": "launch",
+      "mainClass": "ptit.ltm.detai11.DeTai11TestSuite",
+      "vmArgs": "--enable-native-access=ALL-UNNAMED"
+    }
+  ]
+}

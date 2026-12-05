@@ -1,0 +1,11 @@
+{
+  "java.project.sourcePaths": [
+    "src",
+    "test"
+  ],
+  "java.project.outputPath": "out",
+  "java.project.referencedLibraries": [
+    "lib/**/*.jar"
+  ],
+  "files.encoding": "utf8"
+}
