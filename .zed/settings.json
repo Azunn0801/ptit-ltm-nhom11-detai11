@@ -1,0 +1,24 @@
+{
+  "lsp": {
+    "jdtls": {
+      "initialization_options": {
+        "settings": {
+          "java": {
+            "project": {
+              "sourcePaths": ["src", "test"],
+              "referencedLibraries": ["lib/**/*.jar"]
+            }
+          }
+        }
+      },
+      "settings": {
+        "java": {
+          "project": {
+            "sourcePaths": ["src", "test"],
+            "referencedLibraries": ["lib/**/*.jar"]
+          }
+        }
+      }
+    }
+  }
+}
