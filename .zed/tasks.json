@@ -1,0 +1,17 @@
+[
+  {
+    "label": "Rebuild & Run Demo (Server + Client)",
+    "command": "cmd",
+    "args": ["/c", "rebuild-and-run.bat"]
+  },
+  {
+    "label": "Run UDP Server",
+    "command": "cmd",
+    "args": ["/c", "run-server.bat"]
+  },
+  {
+    "label": "Run UDP Client",
+    "command": "cmd",
+    "args": ["/c", "run-client.bat"]
+  }
+]
