@@ -6,11 +6,11 @@
 
 | STT | Họ và tên - MSSV | Nhiệm vụ chính | Tỷ lệ |
 |---|---|---|---|
-| 1 | Nguyễn Anh Dũng - N24DTCN107 (Nhóm trưởng) | Thiết kế kiến trúc tổng thể, cơ chế bắt tay một Socket UDP xuyên suốt phía Client, tích hợp hệ thống và điều phối demo | 20% |
-| 2 | Nguyễn Gia Huy - N24DTCN110 | Xây dựng mô hình dữ liệu Phân Số, sinh dữ liệu ngẫu nhiên, đóng gói bản tin UdpProtocol và viết Chương 1 - Chương 2 (phần UDP) | 20% |
-| 3 | Võ Thanh Nguyên - N24DTCN118 | Triển khai mã hóa/giải mã DES (ECB/CBC) với tập tin phanso.dat, xử lý sai khóa và viết Chương 2 (phần DES) | 20% |
-| 4 | Đỗ Tiến Phúc - Lớp D24TXCN01-N (MSSV: ................) | Thiết kế CSDL SQLite/MySQL qua JDBC, xuất kịch bản SQL, lọc mẫu số nguyên tố và viết phần CSDL | 20% |
-| 5 | Phan Lê Duy Thịnh - N24DTCN083 | Xây dựng giao diện giám sát, thực nghiệm mạng LAN/Máy ảo NAT Port, tổng hợp Chương 3 - Chương 4 và thiết kế slide | 20% |
+| 1 | Nguyễn Anh Dũng - N24DTCN107 (Nhóm trưởng) | Thiết kế kiến trúc hệ thống, lập trình toàn bộ mã nguồn Java (Client-Server UDP, mã hóa DES phanso.dat, kết nối JDBC) và điều phối demo | 40% |
+| 2 | Nguyễn Gia Huy - N24DTCN110 | Phân tích yêu cầu đề tài, nghiên cứu cơ sở lý thuyết giao thức UDP (DatagramSocket), kiểm thử bắt tay kết nối và viết Chương 1, Mục 2.1 | 15% |
+| 3 | Võ Thanh Nguyên - N24DTCN118 | Nghiên cứu cơ sở lý thuyết mã hóa khối DES (ECB/CBC, khóa 64-bit), xây dựng kịch bản kiểm thử đúng/sai khóa và viết Mục 2.2 | 15% |
+| 4 | Đỗ Tiến Phúc - Lớp D24TXCN01-N (MSSV: ................) | Thiết kế lược đồ bảng CSDL (request_batches, fractions), đối chiếu dữ liệu mẫu số nguyên tố trên SQL và viết Mục 2.3 | 15% |
+| 5 | Phan Lê Duy Thịnh - N24DTCN083 | Xây dựng sơ đồ mạng thực nghiệm, chạy kiểm thử kịch bản LAN, tổng hợp Chương 3 - Chương 4 và thiết kế slide thuyết trình | 15% |
 | **TỔNG** | **Tất cả 5 thành viên đều tham gia thuyết trình và vấn đáp** | **Hoàn thiện mã nguồn, CSDL, báo cáo và demo** | **100%** |
 
 ## 2. Yêu cầu môi trường và cấu trúc dự án
@@ -40,7 +40,8 @@ FinalProject/
 │   ├── index.html       # Bộ slide HTML5 12 trang (phục vụ qua /slides)
 │   ├── ThuyetTrinh_Nhom11_DeTai11.pptx
 │   └── assets/          # Ảnh nhúng cho HTML5 deck
-├── build-and-test.ps1   # Biên dịch và chạy 5 nhóm kiểm thử tự động
+├── build-and-test.ps1   # Biên dịch và chạy toàn bộ kiểm thử tự động
+├── rebuild-and-run.bat  # Biên dịch lại nhanh src/ (bỏ qua test cũ) và chạy Server + Client
 ├── run-server.bat       # Khởi chạy ServerFrame (UDP :9888 + WebMonitor :8091)
 ├── run-client.bat       # Khởi chạy ClientFrame
 ├── run-demo-both.bat    # Khởi chạy đồng thời ServerFrame và ClientFrame
@@ -60,6 +61,10 @@ Kết quả chuẩn xác nhận `SUMMARY: passed=5, failed=0` cho cả 5 seam: `
 - Chạy song song cả Server và Client trên một máy:
   ```bat
   run-demo-both.bat
+  ```
+- Khi cần sửa code nóng lúc bảo vệ (biên dịch lại nhanh `src/` và mở ngay Server + Client mà không chạy test cũ):
+  ```bat
+  rebuild-and-run.bat
   ```
 - Hoặc chạy riêng từng phía trên các máy khác nhau trong mạng LAN:
   - Máy chủ: `run-server.bat` (mở cổng UDP `9888` và Web Monitor `http://127.0.0.1:8091/`)

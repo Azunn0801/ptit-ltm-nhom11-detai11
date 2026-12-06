@@ -1,6 +1,6 @@
 # Kịch Bản Demo Video (3 đến 5 Phút), Hướng Dẫn Điểm Cộng NAT Port & Bộ 12 Câu Hỏi Vấn Đáp
 
-Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu và chuẩn bị vấn đáp cho **Nhóm 11 - Đề tài 11** (Lớp `D24TXCNPM01-N`, 5 thành viên x 20% = 100%: Nguyễn Anh Dũng - N24DTCN107, Nguyễn Gia Huy - N24DTCN110, Võ Thanh Nguyên - N24DTCN118, Đỗ Tiến Phúc - D24TXCN01-N, Phan Lê Duy Thịnh - N24DTCN083).
+Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu và chuẩn bị vấn đáp cho **Nhóm 11 - Đề tài 11** (Lớp `D24TXCNPM01-N`, 5 thành viên: Nguyễn Anh Dũng - N24DTCN107 [40%], Nguyễn Gia Huy - N24DTCN110 [15%], Võ Thanh Nguyên - N24DTCN118 [15%], Đỗ Tiến Phúc - D24TXCN01-N [15%], Phan Lê Duy Thịnh - N24DTCN083 [15%], tổng 100%).
 
 ## 1. Kịch bản Demo Video (Thời lượng 3 đến 5 phút)
 
@@ -12,6 +12,7 @@ Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu 
    Xác nhận kết quả in ra `SUMMARY: passed=5, failed=0`.
 2. Đóng các cửa sổ Java cũ nếu còn chạy để cổng mặc định `9888` (UDP) và `8091` (HTTP) sẵn sàng.
 3. Chạy `run-demo-both.bat` để mở đồng thời `ServerFrame` và `ClientFrame`. Mở trình duyệt tại `http://127.0.0.1:8091/` (Web Monitor) và `http://127.0.0.1:8091/slides/` (Slide thuyết trình).
+4. Lưu ý khi giảng viên yêu cầu sửa code nóng trong lúc bảo vệ (ví dụ đổi quy tắc lọc hoặc rút gọn phân số): sau khi lưu file Java, chạy `rebuild-and-run.bat` để biên dịch lại nhanh `src/` (bỏ qua test cũ) và mở lại ngay Server + Client.
 
 ### Phân cảnh quay chi tiết (4 phút 30 giây)
 
