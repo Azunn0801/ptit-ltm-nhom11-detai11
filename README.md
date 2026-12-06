@@ -2,16 +2,16 @@
 
 Đồ án môn **Lập trình mạng** | Học viện Công nghệ Bưu chính Viễn thông Cơ sở tại TP.HCM | Lớp **D24TXCNPM01-N** | **Nhóm 11**.
 
-## 1. Thành viên Nhóm 11
+## 1. Thành viên Nhóm 11 (5 thành viên)
 
 | STT | Họ và tên - MSSV | Nhiệm vụ chính | Tỷ lệ |
 |---|---|---|---|
-| 1 | Nguyễn Anh Dũng - N24DTCN107 (Nhóm trưởng) | Kiến trúc tổng thể, giao thức UDP Client-Server, tích hợp & điều phối demo | 20% |
-| 2 | Đỗ Đình Long - N24DTCN051 | Mô hình `PhanSo`, sinh dữ liệu ngẫu nhiên, kiểm thử ranh giới & Chương 1 | 16% |
-| 3 | Đinh Hoàng Duy Tân - N24DTCN075 | Kết nối UDP phía Client, cơ chế bắt tay `PING/PONG` & Chương 2 (UDP) | 16% |
-| 4 | Võ Thanh Nguyên - N24DTCN118 | Mã hóa/giải mã DES (ECB/CBC) với `phanso.dat`, xử lý sai khóa & Chương 2 (DES) | 16% |
-| 5 | Đỗ Tiến Phúc - Lớp D24TXCN01-N (MSSV: ................) | CSDL SQLite/MySQL qua JDBC, xuất SQL, lọc mẫu số nguyên tố & phần CSDL | 16% |
-| 6 | Phan Lê Duy Thịnh - N24DTCN083 | Giao diện giám sát, thực nghiệm LAN/VM NAT Port, Chương 3 - 4 & slide | 16% |
+| 1 | Nguyễn Anh Dũng - N24DTCN107 (Nhóm trưởng) | Thiết kế kiến trúc tổng thể, cơ chế bắt tay một Socket UDP xuyên suốt phía Client, tích hợp hệ thống và điều phối demo | 20% |
+| 2 | Nguyễn Gia Huy - N24DTCN110 | Xây dựng mô hình dữ liệu Phân Số, sinh dữ liệu ngẫu nhiên, đóng gói bản tin UdpProtocol và viết Chương 1 - Chương 2 (phần UDP) | 20% |
+| 3 | Võ Thanh Nguyên - N24DTCN118 | Triển khai mã hóa/giải mã DES (ECB/CBC) với tập tin phanso.dat, xử lý sai khóa và viết Chương 2 (phần DES) | 20% |
+| 4 | Đỗ Tiến Phúc - Lớp D24TXCN01-N (MSSV: ................) | Thiết kế CSDL SQLite/MySQL qua JDBC, xuất kịch bản SQL, lọc mẫu số nguyên tố và viết phần CSDL | 20% |
+| 5 | Phan Lê Duy Thịnh - N24DTCN083 | Xây dựng giao diện giám sát, thực nghiệm mạng LAN/Máy ảo NAT Port, tổng hợp Chương 3 - Chương 4 và thiết kế slide | 20% |
+| **TỔNG** | **Tất cả 5 thành viên đều tham gia thuyết trình và vấn đáp** | **Hoàn thiện mã nguồn, CSDL, báo cáo và demo** | **100%** |
 
 ## 2. Yêu cầu môi trường và cấu trúc dự án
 
@@ -81,8 +81,8 @@ java --enable-native-access=ALL-UNNAMED -cp "out;lib/*" ptit.ltm.detai11.server.
 - [x] Tệp CSDL thực tế `data/phanso.db` và 2 kịch bản SQL: `database/phanso_sqlite.sql`, `database/phanso_mysql.sql`
 - [x] Tệp bản mã mẫu `phanso.dat` (header `PS11`, verified 178 byte)
 - [x] Báo cáo hoàn chỉnh: `docs/BaoCao_Nhom11_DeTai11.docx` và `docs/BaoCao_Nhom11_DeTai11.pdf`
-- [x] Bộ slide thuyết trình 12 trang (đủ 6 thành viên, bảng 100%): `slides/ThuyetTrinh_Nhom11_DeTai11.pptx` và `slides/index.html`
+- [x] Bộ slide thuyết trình 12 trang (đủ 5 thành viên, bảng 100%): `slides/ThuyetTrinh_Nhom11_DeTai11.pptx` và `slides/index.html`
 - [x] Sơ đồ thực nghiệm & ảnh chụp thực tế: `docs/diagrams/network_topology_3_1.png`, `des_udp_flow.png`, `swing_server_real.png`, `swing_client_real.png`, `swing_wrong_key_real.png`
 - [x] Kịch bản demo video & hướng dẫn Điểm Cộng NAT Port: `docs/KICH_BAN_DEMO_VA_DIEM_CONG.md`
 - [ ] Video quay màn hình demo 3 đến 5 phút (thực hiện theo kịch bản trong `docs/KICH_BAN_DEMO_VA_DIEM_CONG.md`)
-- [ ] Điền MSSV của thành viên 5 (Đỗ Tiến Phúc - Lớp D24TXCN01-N) vào bảng phân công trước khi xuất bản nộp cuối cùng
+- [ ] Điền MSSV của thành viên 4 (Đỗ Tiến Phúc - Lớp D24TXCN01-N) vào bảng phân công trước khi xuất bản nộp cuối cùng

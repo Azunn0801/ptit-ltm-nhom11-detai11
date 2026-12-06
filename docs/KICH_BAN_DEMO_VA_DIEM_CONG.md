@@ -1,6 +1,6 @@
 # Kịch Bản Demo Video (3 đến 5 Phút), Hướng Dẫn Điểm Cộng NAT Port & Bộ 12 Câu Hỏi Vấn Đáp
 
-Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu và chuẩn bị vấn đáp cho **Nhóm 11 - Đề tài 11** (Lớp `D24TXCNPM01-N`).
+Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu và chuẩn bị vấn đáp cho **Nhóm 11 - Đề tài 11** (Lớp `D24TXCNPM01-N`, 5 thành viên x 20% = 100%: Nguyễn Anh Dũng - N24DTCN107, Nguyễn Gia Huy - N24DTCN110, Võ Thanh Nguyên - N24DTCN118, Đỗ Tiến Phúc - D24TXCN01-N, Phan Lê Duy Thịnh - N24DTCN083).
 
 ## 1. Kịch bản Demo Video (Thời lượng 3 đến 5 phút)
 
@@ -17,12 +17,11 @@ Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu 
 
 | Mốc thời gian | Người nói / Thao tác | Nội dung thực hiện trên màn hình | Điểm nhấn cần quay rõ |
 |---|---|---|---|
-| `00:00 - 00:40` | Nguyễn Anh Dũng (Nhóm trưởng) | Giới thiệu nhanh đề tài 11 và chạy `build-and-test.ps1`. | Màn hình PowerShell hiện `passed=5, failed=0`. |
-| `00:40 - 01:25` | Đinh Hoàng Duy Tân | Trên `ClientFrame` (giữ `ServerFrame` ở trạng thái chưa bật Server): nhập `127.0.0.1`, cổng `9888`, nhấn **Kiểm tra & Kết nối**. Quan sát lỗi timeout sau `2000 ms`. Sau đó trên `ServerFrame`, chọn `SQLite (data/phanso.db)`, nhấn **Khởi động Server**, quay lại Client nhấn **Kiểm tra & Kết nối** lần nữa. | Huy hiệu Client chuyển sang màu xanh `Đã kết nối`, nút **Sinh ngẫu nhiên & Gửi Server** được mở khóa. |
-| `01:25 - 02:20` | Đỗ Đình Long & Võ Thanh Nguyên | Trên `ServerFrame`, bỏ chọn **Tự động giải mã & gửi Client ngay khi nhận**. Chọn chế độ mã hóa `CBC`, khóa `PTIT2026`, IV `87654321`. Trên `ClientFrame`, nhập `n = 20` và nhấn **Sinh ngẫu nhiên & Gửi Server**. | Server nhận gói `SUBMIT`, ghi `phanso.dat`, hiển thị hex bản mã trên vùng xem trước; Client nhận `ACK`. |
-| `02:20 - 03:15` | Võ Thanh Nguyên | Kiểm chứng xử lý sai khóa: nhập khóa giải mã `SAIKHOA1` trên `ServerFrame` và nhấn **Giải mã phanso.dat & Gửi Client**. Sau đó sửa lại khóa đúng `PTIT2026` (giữ chế độ `CBC`, IV `87654321`) và nhấn giải mã lại. | Lần 1: Server hiện thanh cảnh báo đỏ, Client nhận gói `ERROR`. Lần 2: Server hiện đủ 20 phân số gốc (không rút gọn) và bảng lọc mẫu nguyên tố; Client nhận gói `RESULT`. |
-| `03:15 - 04:05` | Đỗ Tiến Phúc | Chuyển sang tab **Lịch sử CSDL & Nhật ký** trên `ServerFrame`, đồng thời F5 trang `http://127.0.0.1:8091/` (Web Monitor). | Đối chiếu mã lô mới nhất, số lượng mẫu nguyên tố và phần hex của `phanso.dat` khớp giữa Swing và Web Monitor. |
-| `04:05 - 04:30` | Phan Lê Duy Thịnh | Giới thiệu nhanh mở rộng mạng LAN (`192.168.1.0/24`), kịch bản Ubuntu VM NAT Port và kết thúc phần trình bày. | Toàn cảnh 2 cửa sổ Swing + Web Monitor + thư mục `database/` chứa SQL xuất ra. |
+| `00:00 - 00:50` | Nguyễn Anh Dũng (Nhóm trưởng) | Giới thiệu nhanh đề tài 11, chạy `build-and-test.ps1`. Trên `ClientFrame` (khi `ServerFrame` chưa bật Server): nhập `127.0.0.1`, cổng `9888`, nhấn **Kiểm tra & Kết nối** để thấy lỗi timeout sau `2000 ms`. Sau đó bật Server và kết nối lại thành công. | Màn hình PowerShell pass toàn bộ kiểm thử; huy hiệu Client chuyển sang xanh `Đã kết nối` và giữ một Socket UDP xuyên suốt. |
+| `00:50 - 01:50` | Nguyễn Gia Huy | Giải thích mô hình `PhanSo` không rút gọn và cấu trúc gói `SUBMIT` trong `UdpProtocol`. Trên `ClientFrame`, nhập `n = 20` và nhấn **Sinh ngẫu nhiên & Gửi Server** (khi `ServerFrame` tắt **Tự động giải mã** và chọn `CBC`, khóa `PTIT2026`, IV `87654321`). | Server nhận gói `SUBMIT`, ghi `phanso.dat`, hiển thị hex bản mã trên vùng xem trước; Client nhận `ACK`. |
+| `01:50 - 02:55` | Võ Thanh Nguyên | Kiểm chứng xử lý sai khóa: nhập khóa giải mã `SAIKHOA1` trên `ServerFrame` và nhấn **Giải mã phanso.dat & Gửi Client**. Sau đó sửa lại khóa đúng `PTIT2026` (giữ chế độ `CBC`, IV `87654321`) và nhấn giải mã lại. | Lần 1: Server hiện thanh cảnh báo đỏ, Client nhận gói `ERROR`. Lần 2: Server hiện đủ 20 phân số gốc (không rút gọn) và bảng lọc mẫu nguyên tố; Client nhận gói `RESULT`. |
+| `02:55 - 03:45` | Đỗ Tiến Phúc | Chuyển sang tab **Lịch sử CSDL & Nhật ký** trên `ServerFrame`, đồng thời F5 trang `http://127.0.0.1:8091/` (Web Monitor). | Đối chiếu mã lô mới nhất, số lượng mẫu nguyên tố và phần hex của `phanso.dat` khớp giữa Swing và Web Monitor. |
+| `03:45 - 04:30` | Phan Lê Duy Thịnh | Giới thiệu nhanh mở rộng mạng LAN (`192.168.1.0/24`), kịch bản Ubuntu VM NAT Port và kết thúc phần trình bày. | Toàn cảnh 2 cửa sổ Swing + Web Monitor + thư mục `database/` chứa SQL xuất ra. |
 
 ---
 
@@ -77,25 +76,23 @@ Khi môi trường mạng phòng học chặn cấp thêm IP Bridged, dùng cấ
 
 ---
 
-## 3. Bộ 12 Câu Hỏi Vấn Đáp (Phân theo 6 thành viên)
+## 3. Bộ 12 Câu Hỏi Vấn Đáp (Phân theo 5 thành viên)
 
-### Nhóm câu hỏi cho Nguyễn Anh Dũng (Kiến trúc tổng thể & Giao thức)
+### Nhóm câu hỏi cho Nguyễn Anh Dũng (Kiến trúc tổng thể & Một Socket UDP Client)
 1. **Hỏi:** Tại sao giao thức tầng ứng dụng cần thêm bước `PING/PONG` trước `SUBMIT` trong khi UDP vốn phi kết nối?
    - **Đáp:** Vì `DatagramSocket.send()` trên UDP không báo lỗi ngay nếu Server chưa chạy hoặc sai cổng (trừ trường hợp nhận ICMP Port Unreachable không đồng bộ). Bước `PING/PONG` với `soTimeout = 2000 ms` xác nhận máy chủ đang lắng nghe đúng địa chỉ/cổng trước khi cho phép người dùng sinh và gửi dữ liệu.
-2. **Hỏi:** Kích thước tối đa một gói `SUBMIT` trong hệ thống là bao nhiêu và tại sao giới hạn `n <= 2000`?
+2. **Hỏi:** Tại sao `UdpFractionClient` chỉ giữ một `DatagramSocket` duy nhất thay vì tạo socket mới mỗi lần gửi `SUBMIT`, và vì sao sau `ping()` lại đặt `setSoTimeout(0)`?
+   - **Đáp:** Khi Server nhận `SUBMIT`, Server lưu `InetSocketAddress` của Client để gửi `ACK`, `RESULT` hoặc `ERROR` về đúng IP và cổng nguồn đó. Giữ nguyên một `DatagramSocket` giúp luồng lắng nghe nền trên Client nhận được phản hồi bất đồng bộ. Đặt `soTimeout = 0` khi bắt đầu `startListening()` giúp socket không bị ngắt timeout trong lúc chờ người dùng giải mã thủ công 2 bước trên giao diện Server.
+3. **Hỏi:** Kích thước tối đa một gói `SUBMIT` trong hệ thống là bao nhiêu và tại sao giới hạn `n <= 2000`?
    - **Đáp:** Giới hạn payload datagram IPv4 là `65,507` byte (`65,535 - 20 - 8`). Mỗi phân số dạng `"-99/99,"` tối đa 7 byte, nên `2000` phân số chiếm khoảng 14 KB, nằm gọn dưới ngưỡng `65,507` byte và tránh phân mảnh IP quá mức.
 
-### Nhóm câu hỏi cho Đỗ Đình Long (Mô hình `PhanSo` & Tổng quan)
-3. **Hỏi:** Nếu Client sinh phân số `-6/2` hoặc `4/8`, hệ thống có rút gọn thành `-3/1` hay `1/2` trước khi lưu CSDL không?
+### Nhóm câu hỏi cho Nguyễn Gia Huy (Mô hình `PhanSo`, `UdpProtocol` & Tổng quan)
+4. **Hỏi:** Nếu Client sinh phân số `-6/2` hoặc `4/8`, hệ thống có rút gọn thành `-3/1` hay `1/2` trước khi lưu CSDL không?
    - **Đáp:** Không. Theo yêu cầu bài toán và quy ước trong `GLOSSARY.md`, `PhanSo` giữ nguyên dạng thô chưa rút gọn bằng GCD để khi đối chiếu bảng Client, bản giải mã từ `phanso.dat` và bảng `fractions` trong DB luôn trùng khớp từng tử số và mẫu số.
-4. **Hỏi:** Điều kiện kiểm tra đầu vào của `PhanSo` là gì?
+5. **Hỏi:** Điều kiện kiểm tra đầu vào của `PhanSo` là gì?
    - **Đáp:** Constructor của record `PhanSo(int tuSo, int mauSo)` kiểm tra `mauSo <= 0` sẽ ném `IllegalArgumentException`. Phương thức `generateRandom(int count)` kiểm tra `1 <= count <= 2000`, sinh tử số trong `[-99, 99]` và mẫu số trong `[1, 99]`.
-
-### Nhóm câu hỏi cho Đinh Hoàng Duy Tân (Kết nối UDP Client)
-5. **Hỏi:** Tại sao `UdpFractionClient` chỉ giữ một `DatagramSocket` duy nhất thay vì tạo socket mới mỗi lần gửi `SUBMIT`?
-   - **Đáp:** Khi Server nhận `SUBMIT`, Server lưu `InetSocketAddress` của Client để gửi `ACK`, `RESULT` hoặc `ERROR` về đúng IP và cổng nguồn đó. Giữ nguyên một `DatagramSocket` giúp luồng lắng nghe nền trên Client luôn nhận được phản hồi bất đồng bộ, kể cả khi người vận hành giải mã thủ công sau vài chục giây.
-6. **Hỏi:** Tại sao sau khi `ping()` thành công, Client lại đặt `setSoTimeout(0)`?
-   - **Đáp:** Ở bước `ping()`, timeout `2000 ms` dùng để phát hiện Server không phản hồi. Khi chuyển sang chế độ lắng nghe thủ công 2 bước (`startListening`), Server chờ người dùng nhập khóa giải mã trên giao diện nên thời gian chờ không xác định; đặt `soTimeout = 0` giúp socket không tự văng `SocketTimeoutException` trong lúc chờ.
+6. **Hỏi:** Tại sao trong `UdpProtocol.parseResult`, câu lệnh tách chuỗi lại dùng `raw.split("\\|", 5)` có tham số giới hạn `5`?
+   - **Đáp:** Khi một lô không có phân số mẫu nguyên tố nào (`k = 0`), gói tin gửi về có dạng `RESULT|<batchId>|<n>|0|` kết thúc bằng dấu `|`. Nếu dùng `split("\\|")` không có tham số limit, Java tự động bỏ qua phần tử rỗng ở cuối khiến mảng chỉ còn 4 phần tử và gây lỗi kiểm tra độ dài. Tham số `5` giữ nguyên chuỗi rỗng ở trường thứ 5.
 
 ### Nhóm câu hỏi cho Võ Thanh Nguyên (Mã hóa DES & `phanso.dat`)
 7. **Hỏi:** Điểm khác biệt giữa chế độ `DES/ECB/PKCS5Padding` và `DES/CBC/PKCS5Padding` khi ghi tệp `phanso.dat` là gì?
