@@ -598,101 +598,99 @@
         </div>
       </section>
 
-      <!-- SLIDE 3: CHAPTER 1 - OVERVIEW -->
-      <section class="slide" data-presenter="Nguyễn Gia Huy - N24DTCN110" data-title="3. Chương 1: Tổng quan đề tài">
+      <!-- SLIDE 3: ARCHITECTURE & CLIENT SOCKET CORE (DUNG) -->
+      <section class="slide" data-presenter="Nguyễn Anh Dũng - N24DTCN107 (Nhóm trưởng)" data-title="3. Kiến trúc 4 gói &amp; Socket UDP cốt lõi">
         <div class="slide-title-row">
           <div>
-            <h2>Chương 1: Tổng quan đề tài &amp; Ý nghĩa thực tiễn</h2>
-            <p class="slide-subtitle">Kết hợp truyền tải phi kết nối UDP với bảo mật tệp DES và lưu trữ quan hệ</p>
+            <h2>Kiến trúc Phân lớp 4 Gói Java &amp; Kỹ thuật Socket UDP Cốt lõi</h2>
+            <p class="slide-subtitle">Tách biệt ranh giới xử lý và giữ nguyên một DatagramSocket xuyên suốt phiên làm việc</p>
           </div>
-          <span class="chapter-tag">CHƯƠNG 1.1</span>
+          <span class="chapter-tag">KIẾN TRÚC HỆ THỐNG</span>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span>Kiến trúc 4 package độc lập</span>
+            </div>
+            <div class="panel-well">
+              <strong><code>core</code>:</strong> Record bất biến <code>PhanSo(tuSo, mauSo)</code>, chuẩn hóa gói tin <code>UdpProtocol</code> và mật mã khối <code>DesCrypto</code>.
+            </div>
+            <div class="panel-well">
+              <strong><code>db</code>:</strong> <code>DatabaseManager</code> hỗ trợ SQLite/MySQL qua JDBC, bảo toàn dữ liệu lô bằng giao dịch ACID (<code>setAutoCommit(false)</code>).
+            </div>
+            <div class="panel-well">
+              <strong><code>server</code> &amp; <code>client</code>:</strong> <code>UdpFractionServer</code> lắng nghe <code>0.0.0.0:9888</code> phục vụ <code>ServerFrame</code>; <code>UdpFractionClient</code> điều khiển <code>ClientFrame</code>.
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-success);"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+              <span>Kỹ thuật 1 Socket xuyên suốt (UdpFractionClient)</span>
+            </div>
+            <ul class="clean-list">
+              <li><span class="bullet-dot"></span><span><strong>Giữ cổng nguồn ephemeral:</strong> Dùng chung 1 <code>DatagramSocket</code> từ bước bắt tay <code>PING/PONG</code> (<span class="tabular-nums">soTimeout = 2000 ms</span>) sang luồng nền <code>receiveLoop</code> (<span class="tabular-nums">soTimeout = 0</span>) để nhận <code>RESULT</code>/<code>ERROR</code> bất đồng bộ.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Chống treo Swing khi kiểm tra host:</strong> <code>resolveHostWithTimeout</code> kiểm tra cú pháp IPv4 4 octet trong <span class="tabular-nums">0 ms</span> (không gọi DNS) và cắt phân giải tên miền lỗi đúng <span class="tabular-nums">2000 ms</span>.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Không khóa chặn UI:</strong> Đưa đồng bộ hóa socket gọn quanh biến kết nối để luồng nền và luồng gửi không chặn nhau.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: CHAPTER 1 - OVERVIEW & RAW FRACTION RULES (GIA HUY) -->
+      <section class="slide" data-presenter="Nguyễn Gia Huy - N24DTCN110" data-title="4. Chương 1: Tổng quan &amp; Phân số nguyên bản">
+        <div class="slide-title-row">
+          <div>
+            <h2>Chương 1: Tổng quan Đề tài &amp; Quy tắc Phân Số Nguyên Bản</h2>
+            <p class="slide-subtitle">Kết hợp truyền tải UDP phi kết nối, bảo mật DES ra tệp nhị phân và lưu vết CSDL quan hệ</p>
+          </div>
+          <span class="chapter-tag">CHƯƠNG 1</span>
         </div>
         <div class="grid-2">
           <div class="panel">
             <div class="panel-title">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span>Bối cảnh và lý do chọn đề tài</span>
+              <span>Bối cảnh &amp; Luồng xử lý khép kín</span>
             </div>
             <ul class="clean-list">
-              <li><span class="bullet-dot"></span><span>UDP truyền gói tin ngắn với độ trễ thấp nhưng không có cơ chế kiểm tra sẵn sàng và không mã hóa dữ liệu khi lưu xuống đĩa.</span></li>
-              <li><span class="bullet-dot"></span><span>Mã hóa DES 64-bit bảo vệ lô phân số trong tệp nhị phân <code>phanso.dat</code>, yêu cầu người vận hành nhập đúng khóa 8 ký tự trên Server để giải mã.</span></li>
-              <li><span class="bullet-dot"></span><span>Tách biệt 4 lớp rõ ràng trong Java: lõi giao thức/mật mã (<code>core</code>), JDBC (<code>db</code>), máy chủ (<code>server</code>) và máy khách (<code>client</code>).</span></li>
+              <li><span class="bullet-dot"></span><span>UDP truyền gói tin ngắn với độ trễ thấp nhưng không tự kiểm tra sẵn sàng máy chủ và không mã hóa dữ liệu trước khi lưu đĩa.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Chuỗi xử lý khép kín:</strong> <code>ClientFrame</code> -&gt; <code>UdpFractionServer</code> -&gt; tệp bản mã <code>phanso.dat</code> -&gt; lưu vết <code>SQLite/MySQL</code> -&gt; lọc mẫu nguyên tố -&gt; trả <code>RESULT</code> về Client.</span></li>
+              <li><span class="bullet-dot"></span><span>Hỗ trợ 2 chế độ trên giao diện Server: tự động giải mã hoặc giải mã thủ công 2 bước để kiểm chứng khóa bí mật.</span></li>
             </ul>
           </div>
           <div class="panel">
             <div class="panel-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-success);"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Giá trị thực tiễn và phạm vi kiểm chứng</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-warning);"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+              <span>Quy tắc bài toán Phân Số nguyên bản</span>
             </div>
-            <ul class="clean-list">
-              <li><span class="bullet-dot"></span><span>Kiểm chứng luồng dữ liệu khép kín từ <code>ClientFrame</code> qua socket UDP tới <code>ServerFrame</code> và <code>WebMonitorServer</code>.</span></li>
-              <li><span class="bullet-dot"></span><span>Minh họa thực tế tình huống nhập sai khóa <code>SAIKHOA1</code> và cách hệ thống phản hồi gói <code>ERROR</code> mà không làm treo Server.</span></li>
-              <li><span class="bullet-dot"></span><span>Sẵn sàng triển khai trên mạng LAN đa máy hoặc máy ảo Ubuntu qua NAT Port Forwarding để đạt mục Điểm Cộng.</span></li>
-            </ul>
+            <div class="panel-well">
+              <strong>Kích thước lô (n):</strong> Số lượng sinh ngẫu nhiên nằm trong đoạn <span class="tabular-nums">[1, 2000]</span>; từ chối ngoài biên để bảo vệ kích thước thông điệp UDP.
+            </div>
+            <div class="panel-well">
+              <strong>Miền giá trị sinh:</strong> Tử số thuộc <span class="tabular-nums">[-99, 99]</span>, mẫu số thuộc <span class="tabular-nums">[1, 99]</span>; cấm tuyệt đối mẫu số <code>&lt;= 0</code>.
+            </div>
+            <div class="panel-well">
+              <strong>Không rút gọn GCD:</strong> Giữ nguyên giá trị thô khi sinh và truyền (ví dụ <code>4/8</code>, <code>-6/2</code>) nhằm bảo toàn đúng tử số và mẫu số gốc khi lọc mẫu số nguyên tố.
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 4: CHAPTER 1 - OBJECTIVES & PHANSO MODEL -->
-      <section class="slide" data-presenter="Nguyễn Gia Huy - N24DTCN110" data-title="4. Chương 1: Mục tiêu &amp; Mô hình Phân Số">
+      <!-- SLIDE 5: CHAPTER 2.1 - UDP PROTOCOL, MTU & HANDSHAKE TESTS (GIA HUY) -->
+      <section class="slide" data-presenter="Nguyễn Gia Huy - N24DTCN110" data-title="5. Chương 2.1: Giao thức UDP, MTU &amp; T1-T6">
         <div class="slide-title-row">
           <div>
-            <h2>Mục tiêu kỹ thuật &amp; Mô hình dữ liệu Phân Số (PhanSo)</h2>
-            <p class="slide-subtitle">Bảo toàn phân số nguyên bản chưa rút gọn và giới hạn biên UDP an toàn</p>
-          </div>
-          <span class="chapter-tag">CHƯƠNG 1.2 &amp; 1.3</span>
-        </div>
-        <div class="grid-2">
-          <div class="panel">
-            <div class="panel-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
-              <span>Quy tắc lớp record PhanSo(int tuSo, int mauSo)</span>
-            </div>
-            <ul class="clean-list">
-              <li><span class="bullet-dot"></span><span><strong>Số lượng sinh:</strong> <code>n</code> nằm trong đoạn <span class="tabular-nums">[1, 2000]</span>; ném <code>IllegalArgumentException</code> nếu vượt biên.</span></li>
-              <li><span class="bullet-dot"></span><span><strong>Miền giá trị ngẫu nhiên:</strong> Tử số thuộc <span class="tabular-nums">[-99, 99]</span>, mẫu số thuộc <span class="tabular-nums">[1, 99]</span> qua <code>ThreadLocalRandom</code>.</span></li>
-              <li><span class="bullet-dot"></span><span><strong>Không tối giản:</strong> Giữ nguyên dạng thô (ví dụ <code>-6/2</code>, <code>4/8</code>) theo đúng từ vựng <code>GLOSSARY.md</code>.</span></li>
-              <li><span class="bullet-dot"></span><span><strong>Ràng buộc mẫu số:</strong> Mẫu số &lt;= 0 bị từ chối ngay tại constructor.</span></li>
-            </ul>
-          </div>
-          <div class="panel">
-            <div class="panel-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-warning);"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <span>Trích đoạn PhanSo.java (đã kiểm thử Seam 1)</span>
-            </div>
-            <pre class="code-box">public record PhanSo(int tuSo, int mauSo) {
-    public PhanSo {
-        if (mauSo &lt;= 0) {
-            throw new IllegalArgumentException(
-                "Mẫu số phải lớn hơn 0, nhận được: " + mauSo);
-        }
-    }
-    public static List&lt;PhanSo&gt; generateRandom(int count) {
-        if (count &lt; 1 || count &gt; 2000)
-            throw new IllegalArgumentException(...);
-        // tuSo in [-99, 99], mauSo in [1, 99]
-        // Keep raw fractions unsimplified
-    }
-}</pre>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLIDE 5: CHAPTER 2 - UDP PROTOCOL & HANDSHAKE TESTS -->
-      <section class="slide" data-presenter="Nguyễn Gia Huy - N24DTCN110" data-title="5. Chương 2: Giao thức UDP &amp; Kiểm thử T1-T6">
-        <div class="slide-title-row">
-          <div>
-            <h2>Chương 2.1: Giao thức UDP, MTU &amp; Kiểm thử Bắt Tay (T1-T6)</h2>
-            <p class="slide-subtitle">Ethernet MTU 1.500 B (tải UDP 1.472 B -> phân mảnh IP từ n &gt; ~210); trần 1 DatagramPacket 65.507 B (~9.300 phân số)</p>
+            <h2>Chương 2.1: Giao thức UDP, Ngưỡng MTU &amp; Kiểm thử Bắt Tay (T1-T6)</h2>
+            <p class="slide-subtitle">Ethernet MTU 1.500 B (tải UDP 1.472 B -&gt; phân mảnh IP từ n &gt; ~210); trần 1 DatagramPacket 65.507 B (~9.300 phân số)</p>
           </div>
           <span class="chapter-tag">CHƯƠNG 2.1 &amp; T1-T6</span>
         </div>
-        <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: flex-start; min-height: 0;">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 7px; justify-content: flex-start; min-height: 0;">
           <table class="compact-table">
             <thead>
               <tr>
-                <th style="width: 90px;">Lệnh UDP</th>
-                <th style="width: 135px;">Hướng truyền</th>
+                <th style="width: 115px;">Cặp lệnh UDP</th>
+                <th style="width: 130px;">Hướng truyền</th>
                 <th style="width: 325px;">Định dạng Payload UTF-8</th>
                 <th>Chức năng xử lý</th>
               </tr>
@@ -781,47 +779,8 @@
         </div>
       </section>
 
-      <!-- SLIDE 6: CLIENT CONNECTION & SINGLE SOCKET -->
-      <section class="slide" data-presenter="Nguyễn Anh Dũng - N24DTCN107 (Nhóm trưởng)" data-title="6. Kết nối Client &amp; Bắt tay UDP">
-        <div class="slide-title-row">
-          <div>
-            <h2>Cơ chế một Socket xuyên suốt &amp; Bắt tay kiểm tra cổng phía Client</h2>
-            <p class="slide-subtitle">Tránh sai lệch cổng nguồn khi nhận phản hồi bất đồng bộ trong chế độ giải mã 2 bước</p>
-          </div>
-          <span class="chapter-tag">CLIENT UDP</span>
-        </div>
-        <div class="grid-2">
-          <div class="panel">
-            <div class="panel-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-              <span>Vấn đề kỹ thuật và cách giải quyết</span>
-            </div>
-            <ul class="clean-list">
-              <li><span class="bullet-dot"></span><span>Nếu đóng socket sau bước <code>PING</code> rồi mở socket mới ở bước <code>SUBMIT</code>, cổng nguồn Client bị đổi và không khớp trạng thái lắng nghe.</span></li>
-              <li><span class="bullet-dot"></span><span><code>UdpFractionClient</code> giữ duy nhất một <code>DatagramSocket</code> từ lúc <code>ping()</code> thành công cho tới khi <code>disconnect()</code>.</span></li>
-              <li><span class="bullet-dot"></span><span>Khi bắt đầu lắng nghe nền (<code>startListening</code>), Client đặt <code>soTimeout = 0</code> để chờ vô hạn kết quả giải mã thủ công từ ServerFrame mà không bị ngắt timeout.</span></li>
-            </ul>
-          </div>
-          <div class="panel">
-            <div class="panel-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-success);"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-              <span>Kiểm tra địa chỉ/cổng trước khi gửi</span>
-            </div>
-            <div class="panel-well">
-              <strong>1. Server tắt hoặc sai cổng:</strong> <code>ping(host, port, 2000)</code> ném <code>SocketTimeoutException</code> sau 2 giây, nút gửi lô giữ trạng thái khóa.
-            </div>
-            <div class="panel-well">
-              <strong>2. Nhận PONG hợp lệ:</strong> <code>ClientFrame</code> chuyển huy hiệu sang xanh, hiển thị cặp endpoint ví dụ <code>127.0.0.1:53106 | local :53107</code> và mở khóa nút sinh &amp; gửi.
-            </div>
-            <div class="panel-well">
-              <strong>3. Đa máy LAN:</strong> Client chỉ cần nhập IPv4 của Server (liệt kê sẵn trên góc phải <code>ServerFrame</code>) và cổng <code>9888</code>.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SLIDE 7: DES ENCRYPTION & PHANSO.DAT FORMAT -->
-      <section class="slide" data-presenter="Võ Thanh Nguyên - N24DTCN118" data-title="7. Chương 2: Mã hóa DES &amp; phanso.dat">
+      <!-- SLIDE 6: CHAPTER 2.2 - DES ENCRYPTION & PHANSO.DAT FORMAT (VO THANH NGUYEN) -->
+      <section class="slide" data-presenter="Võ Thanh Nguyên - N24DTCN118" data-title="6. Chương 2.2: Mã hóa DES &amp; phanso.dat">
         <div class="slide-title-row">
           <div>
             <h2>Chương 2.2: Thuật toán DES 64-bit (ECB/CBC) &amp; Tệp phanso.dat</h2>
@@ -862,8 +821,8 @@
         </div>
       </section>
 
-      <!-- SLIDE 8: FLOW & WRONG KEY HANDLING -->
-      <section class="slide" data-presenter="Võ Thanh Nguyên - N24DTCN118" data-title="8. Luồng 4 pha &amp; Xử lý sai khóa">
+      <!-- SLIDE 7: CHAPTER 3.4 & 3.5 - FLOW & WRONG KEY HANDLING (VO THANH NGUYEN) -->
+      <section class="slide" data-presenter="Võ Thanh Nguyên - N24DTCN118" data-title="7. Chương 3.4 &amp; 3.5: Luồng 4 pha &amp; Sai khóa">
         <div class="slide-title-row">
           <div>
             <h2>Luồng xử lý 4 pha &amp; Thực nghiệm bắt lỗi sai khóa DES</h2>
@@ -878,17 +837,17 @@
           </div>
           <div class="img-frame">
             <img src="assets/swing_wrong_key_real.png" alt="ServerFrame khi nhập sai khóa SAIKHOA1" />
-            <div class="img-cap">Hình 2: Lô DEMO-CBC-02 nhập sai khóa SAIKHOA1 -&gt; cảnh báo đỏ &amp; gửi gói ERROR</div>
+            <div class="img-cap">Hình 2: Lô DEMO-CBC-02 nhập sai khóa SAIKHOA1 -&gt; cảnh báo đỏ, DECRYPT_ERROR &amp; gói ERROR</div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 9: DATABASE & PRIME ALGORITHM -->
-      <section class="slide" data-presenter="Đỗ Tiến Phúc - N24DTCN067" data-title="9. CSDL JDBC &amp; Số nguyên tố">
+      <!-- SLIDE 8: CHAPTER 2.3 - DATABASE & PRIME ALGORITHM (DO TIEN PHUC) -->
+      <section class="slide" data-presenter="Đỗ Tiến Phúc - N24DTCN067" data-title="8. Chương 2.3: CSDL JDBC &amp; Số nguyên tố">
         <div class="slide-title-row">
           <div>
-            <h2>Chương 2.3: Lưu trữ JDBC (SQLite/MySQL) &amp; Lọc mẫu số nguyên tố</h2>
-            <p class="slide-subtitle">Hai bảng quan hệ chuẩn hóa và kiểm tra nguyên tố độ phức tạp O(sqrt(n))</p>
+            <h2>Chương 2.3: CSDL JDBC (SQLite/MySQL) &amp; Lọc Mẫu Nguyên Tố</h2>
+            <p class="slide-subtitle">Hai bảng quan hệ chuẩn hóa khóa ngoại và thuật toán kiểm tra mẫu số nguyên tố O(sqrt(n))</p>
           </div>
           <span class="chapter-tag">CHƯƠNG 2.3</span>
         </div>
@@ -905,7 +864,7 @@
               <strong>fractions:</strong> <code>id</code>, <code>batch_id</code> (FK ON DELETE CASCADE), <code>seq_no</code>, <code>tu_so</code>, <code>mau_so</code>, <code>prime_denominator</code> (0/1).
             </div>
             <div class="panel-well">
-              <strong>Xuất SQL tự động:</strong> Sinh sẵn <code>database/phanso_sqlite.sql</code> (<span class="tabular-nums">8,162 B</span>) và <code>database/phanso_mysql.sql</code> (<span class="tabular-nums">8,310 B</span>).
+              <strong>Xuất SQL đa hệ:</strong> Sinh sẵn <code>database/phanso_sqlite.sql</code> (<span class="tabular-nums">8,162 B</span>) và <code>database/phanso_mysql.sql</code> (<span class="tabular-nums">8,310 B</span>).
             </div>
           </div>
           <div class="panel">
@@ -930,11 +889,11 @@
         </div>
       </section>
 
-      <!-- SLIDE 10: REAL EXPERIMENT STATS + CHART -->
-      <section class="slide" data-presenter="Đỗ Tiến Phúc - N24DTCN067" data-title="10. Thống kê thực nghiệm thật">
+      <!-- SLIDE 9: CHAPTER 3.5 - REAL EXPERIMENT STATS + CHART (DO TIEN PHUC) -->
+      <section class="slide" data-presenter="Đỗ Tiến Phúc - N24DTCN067" data-title="9. Chương 3.5: Thống kê thực nghiệm thật">
         <div class="slide-title-row">
           <div>
-            <h2>Kết quả thực nghiệm thực tế từ data/phanso.db &amp; phanso.dat</h2>
+            <h2>Chương 3.5: Kết quả Thực nghiệm từ data/phanso.db &amp; phanso.dat</h2>
             <p class="slide-subtitle">Số liệu truy xuất trực tiếp từ 3 lô giao dịch UDP trên máy thực (tổng 57 phân số, 14 mẫu nguyên tố)</p>
           </div>
           <span class="chapter-tag">CHƯƠNG 3.5</span>
@@ -975,11 +934,11 @@
         </div>
       </section>
 
-      <!-- SLIDE 11: NETWORK TOPOLOGY & SWING UI & VM NAT -->
-      <section class="slide" data-presenter="Phan Lê Duy Thịnh - N24DTCN083" data-title="11. Sơ đồ mạng, Swing UI &amp; NAT">
+      <!-- SLIDE 10: CHAPTER 3.1 & 3.6 - NETWORK TOPOLOGY, SWING UI & VM NAT (PHAN LE DUY THINH) -->
+      <section class="slide" data-presenter="Phan Lê Duy Thịnh - N24DTCN083" data-title="10. Chương 3.1 &amp; 3.6: Sơ đồ mạng, Swing UI &amp; NAT">
         <div class="slide-title-row">
           <div>
-            <h2>Sơ đồ thực nghiệm 3.1, Giao diện Swing &amp; Mở rộng Máy ảo NAT</h2>
+            <h2>Chương 3.1 &amp; 3.6: Sơ đồ Thực nghiệm, Giao diện Swing &amp; Máy ảo NAT</h2>
             <p class="slide-subtitle">Hỗ trợ chạy đơn máy 127.0.0.1, đa máy LAN 192.168.1.0/24 và Ubuntu VM Bridged/NAT</p>
           </div>
           <span class="chapter-tag">CHƯƠNG 3.1 &amp; 3.6</span>
@@ -1002,36 +961,78 @@
         </div>
       </section>
 
-      <!-- SLIDE 12: CONCLUSION & DEMO SCRIPT -->
-      <section class="slide" data-presenter="Phan Lê Duy Thịnh - N24DTCN083 &amp; Nguyễn Anh Dũng - N24DTCN107" data-title="12. Kết luận &amp; Kịch bản Demo">
+      <!-- SLIDE 11: CHAPTER 4 - CONCLUSION, LIMITATIONS & FUTURE WORK (PHAN LE DUY THINH) -->
+      <section class="slide" data-presenter="Phan Lê Duy Thịnh - N24DTCN083" data-title="11. Chương 4: Kết luận, Hạn chế &amp; Hướng phát triển">
         <div class="slide-title-row">
           <div>
-            <h2>Chương 4: Kết luận, Hướng phát triển &amp; Lộ trình Demo trực tiếp</h2>
-            <p class="slide-subtitle">Sẵn sàng trình diễn trực tiếp trên Windows 11, WebMonitorServer :8091 và Ubuntu VM</p>
+            <h2>Chương 4: Kết luận Đạt Được, Đánh Giá Hạn Chế &amp; Hướng Phát Triển</h2>
+            <p class="slide-subtitle">Tổng kết nghiệm thu mục tiêu đề tài và đề xuất kiến trúc mở rộng bảo mật lẫn băng thông</p>
           </div>
-          <span class="chapter-tag">CHƯƠNG 4 &amp; DEMO</span>
+          <span class="chapter-tag">CHƯƠNG 4</span>
         </div>
         <div class="grid-2">
           <div class="panel">
             <div class="panel-title">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-success);"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-              <span>Kết quả đạt được &amp; Hướng nâng cấp</span>
+              <span>Kết luận đạt được &amp; Đánh giá hạn chế</span>
             </div>
             <ul class="clean-list">
-              <li><span class="bullet-dot"></span><span><strong>Hoàn thành 100% đặc tả:</strong> UDP PING/PONG, phân số không rút gọn, DES ECB/CBC trên <code>phanso.dat</code>, xử lý sai khóa, JDBC SQLite/MySQL và lọc nguyên tố.</span></li>
-              <li><span class="bullet-dot"></span><span><strong>Chất lượng kiểm chứng:</strong> <code>DeTai11TestSuite</code> đạt <span class="tabular-nums">6/6 Seams</span> (5 lõi + 1 MySQL live tự động bỏ qua khi chạy SQLite độc lập) trên Java 21+ (<code>--release 21</code>).</span></li>
-              <li><span class="bullet-dot"></span><span><strong>Hướng phát triển:</strong> Nâng cấp lên AES-256-GCM + HMAC-SHA256, chia nhỏ lô tầng ứng dụng theo ngưỡng MTU <code>&lt;= 1.400</code> byte (~200 phân số/gói kèm <code>seq_no</code> &amp; ACK) để tránh phân mảnh tầng IP và vượt trần <code>65.507</code> byte (&gt; 9.000 phân số).</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Đạt 100% mục tiêu đề tài:</strong> Hoàn chỉnh bắt tay UDP <code>PING/PONG</code>, giữ phân số thô chưa rút gọn, mã hóa/giải mã DES ECB &amp; CBC tệp <code>phanso.dat</code>, bắt lỗi sai khóa an toàn, lưu JDBC SQLite/MySQL và lọc mẫu nguyên tố.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Hạn chế khóa DES:</strong> Độ dài khóa hiệu dụng 56 bit phù hợp bài toán học thuật nhưng yếu trước tấn công vét cạn hiện đại.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Hạn chế phân mảnh UDP:</strong> Gói <code>SUBMIT</code> vượt ngưỡng tải <span class="tabular-nums">1.472 B</span> (<code>n &gt; ~210</code>) chịu phân mảnh IP tầng mạng, rủi ro mất mảnh trên LAN bận.</span></li>
+            </ul>
+          </div>
+          <div class="panel">
+            <div class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              <span>Hướng phát triển tương lai</span>
+            </div>
+            <div class="panel-well">
+              <strong>1. Nâng cấp mật mã học:</strong> Thay DES 64-bit bằng <code>AES-256-GCM</code> kèm mã xác thực <code>HMAC</code> để chống sửa đổi gói tin và loại bỏ giới hạn khóa 56 bit.
+            </div>
+            <div class="panel-well">
+              <strong>2. Chia nhỏ lô tầng ứng dụng (Chunking):</strong> Giới hạn mỗi gói <code>&lt;= 1.400 B</code> (khoảng <span class="tabular-nums">200</span> phân số/gói) kèm <code>seq_no</code> và <code>ACK</code> từng mảnh để triệt tiêu phân mảnh IP và vượt trần <span class="tabular-nums">65.507 B</span>.
+            </div>
+            <div class="panel-well">
+              <strong>3. Đo kiểm đa nút thực địa:</strong> Thử nghiệm đồng thời nhiều Client qua Ubuntu VM + MySQL cổng 3306 và phân tích lưu lượng thực bằng Wireshark.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: AUTOMATED TESTS 6/6 SEAMS & LIVE DEMO ROADMAP (DUNG) -->
+      <section class="slide" data-presenter="Nguyễn Anh Dũng - N24DTCN107 (Nhóm trưởng)" data-title="12. Kiểm thử 6/6 Seams &amp; Demo 4 Bước">
+        <div class="slide-title-row">
+          <div>
+            <h2>Kiểm thử Tự Động 6/6 Seams (Java 21+) &amp; Lộ trình Live Demo</h2>
+            <p class="slide-subtitle">Xác nhận chất lượng qua DeTai11TestSuite (--release 21) và kịch bản trình diễn trực tiếp trên 3 cửa sổ</p>
+          </div>
+          <span class="chapter-tag">KIỂM THỬ &amp; DEMO</span>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-success);"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>6 Seams trong DeTai11TestSuite (--release 21)</span>
+            </div>
+            <ul class="clean-list">
+              <li><span class="bullet-dot"></span><span><strong>Seam 1 (Core):</strong> Kiểm biên <code>PhanSo</code> (<span class="tabular-nums">1..2000</span>), không rút gọn, <code>isPrime</code> &amp; <code>UdpProtocol</code>.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Seam 2 (DES):</strong> Mã hóa/giải mã <code>DesCrypto</code> ECB/CBC &amp; bắt lỗi sai khóa với <code>PS11_DATA:</code>.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Seam 3 (SQLite):</strong> Lưu 2 bảng <code>DatabaseManager</code> và xuất DDL/INSERT đa hệ SQL.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Seam 4 (UDP E2E):</strong> Giao dịch UDP thực tế + kiểm thử biên kết nối <code>T1-T6</code>.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Seam 5 (Guard):</strong> Bảo vệ đường dẫn tệp tĩnh &amp; kiểm tra trạng thái hợp lệ hệ thống.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Seam 6 (MySQL):</strong> Roundtrip live MySQL 9.7 (tự bỏ qua sạch khi chạy SQLite độc lập).</span></li>
             </ul>
           </div>
           <div class="panel">
             <div class="panel-title">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Trình tự Demo bảo vệ (3 đến 5 phút)</span>
+              <span>Live Demo 4 Bước (ServerFrame + ClientFrame + MySQL)</span>
             </div>
-            <div class="panel-well"><strong>Phút 1:</strong> Chạy <code>build-and-test.ps1</code> (6/6 Seams, <code>--release 21</code>) và mở <code>run-demo-both.bat</code> + <code>rebuild-and-run.bat</code>.</div>
-            <div class="panel-well"><strong>Phút 2:</strong> Thử kết nối khi Server tắt (timeout 2000 ms), bật Server, nhấn <em>Kiểm tra &amp; Kết nối</em> thấy PONG xanh.</div>
-            <div class="panel-well"><strong>Phút 3:</strong> Tắt tự động giải mã, gửi n=20 (CBC), nhập sai khóa <code>SAIKHOA1</code> xem báo lỗi đỏ và gói <code>ERROR</code>.</div>
-            <div class="panel-well"><strong>Phút 4:</strong> Nhập đúng khóa <code>PTIT2026</code> + IV, nhận <code>RESULT</code> trên Client và đối chiếu hex/DB trên Web Monitor.</div>
+            <div class="panel-well"><strong>Bước 1 (Bắt tay UDP):</strong> Thử kết nối khi Server tắt (timeout <span class="tabular-nums">2000 ms</span>), bật Server và bắt tay <code>PING/PONG</code> thành công.</div>
+            <div class="panel-well"><strong>Bước 2 (Gửi lô CBC &amp; phanso.dat):</strong> Tắt tự động giải mã, sinh <code>n = 20</code> chế độ <code>CBC</code>, xem hex <code>phanso.dat</code> và gói <code>ACK</code>.</div>
+            <div class="panel-well"><strong>Bước 3 (Bắt lỗi sai khóa):</strong> Nhập sai khóa <code>SAIKHOA1</code>, xác nhận cảnh báo đỏ, <code>DECRYPT_ERROR</code> và gói <code>ERROR</code> về Client.</div>
+            <div class="panel-well"><strong>Bước 4 (Giải mã đúng &amp; SQL):</strong> Nhập <code>PTIT2026</code> + IV <code>87654321</code>, Client nhận <code>RESULT</code> và đối chiếu trực tiếp trên <code>MySQL Workbench</code>.</div>
           </div>
         </div>
       </section>
