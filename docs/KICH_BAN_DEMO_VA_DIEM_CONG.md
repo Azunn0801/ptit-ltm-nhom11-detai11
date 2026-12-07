@@ -1,6 +1,6 @@
 # Kịch Bản Demo Video (3 đến 5 Phút), Hướng Dẫn Điểm Cộng NAT Port & Bộ 12 Câu Hỏi Vấn Đáp
 
-Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu và chuẩn bị vấn đáp cho **Nhóm 11 - Đề tài 11** (Lớp `D24TXCNPM01-N`, 5 thành viên: Nguyễn Anh Dũng - N24DTCN107 [40%], Nguyễn Gia Huy - N24DTCN110 [15%], Võ Thanh Nguyên - N24DTCN118 [15%], Đỗ Tiến Phúc - D24TXCN01-N [15%], Phan Lê Duy Thịnh - N24DTCN083 [15%], tổng 100%).
+Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu và chuẩn bị vấn đáp cho **Nhóm 11 - Đề tài 11** (Lớp `D24TXCNPM01-N`, Giảng viên hướng dẫn: **Tống Thanh Văn**, 5 thành viên: Nguyễn Anh Dũng - N24DTCN107 [40%], Nguyễn Gia Huy - N24DTCN110 [15%], Võ Thanh Nguyên - N24DTCN118 [15%], Đỗ Tiến Phúc - N24DTCN067 [15%], Phan Lê Duy Thịnh - N24DTCN083 [15%], tổng 100%).
 
 ## 1. Kịch bản Demo Video (Thời lượng 3 đến 5 phút)
 
@@ -9,7 +9,7 @@ Tài liệu hướng dẫn trình diễn trực tiếp, quay video nghiệm thu 
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\build-and-test.ps1
    ```
-   Xác nhận kết quả in ra `SUMMARY: passed=5, failed=0`.
+   Xác nhận kết quả đạt 6/6 Seams (5 lõi + 1 MySQL live tự động bỏ qua khi chạy SQLite độc lập) với `failed=0`.
 2. Đóng các cửa sổ Java cũ nếu còn chạy để cổng mặc định `9888` (UDP) và `8091` (HTTP) sẵn sàng.
 3. Chạy `run-demo-both.bat` để mở đồng thời `ServerFrame` và `ClientFrame`. Mở trình duyệt tại `http://127.0.0.1:8091/` (Web Monitor) và `http://127.0.0.1:8091/slides/` (Slide thuyết trình).
 4. Lưu ý khi giảng viên yêu cầu sửa code nóng trong lúc bảo vệ (ví dụ đổi quy tắc lọc hoặc rút gọn phân số): sau khi lưu file Java, chạy `rebuild-and-run.bat` để biên dịch lại nhanh `src/` (bỏ qua test cũ) và mở lại ngay Server + Client.
@@ -84,8 +84,8 @@ Khi môi trường mạng phòng học chặn cấp thêm IP Bridged, dùng cấ
    - **Đáp:** Vì `DatagramSocket.send()` trên UDP không báo lỗi ngay nếu Server chưa chạy hoặc sai cổng (trừ trường hợp nhận ICMP Port Unreachable không đồng bộ). Bước `PING/PONG` với `soTimeout = 2000 ms` xác nhận máy chủ đang lắng nghe đúng địa chỉ/cổng trước khi cho phép người dùng sinh và gửi dữ liệu.
 2. **Hỏi:** Tại sao `UdpFractionClient` chỉ giữ một `DatagramSocket` duy nhất thay vì tạo socket mới mỗi lần gửi `SUBMIT`, và vì sao sau `ping()` lại đặt `setSoTimeout(0)`?
    - **Đáp:** Khi Server nhận `SUBMIT`, Server lưu `InetSocketAddress` của Client để gửi `ACK`, `RESULT` hoặc `ERROR` về đúng IP và cổng nguồn đó. Giữ nguyên một `DatagramSocket` giúp luồng lắng nghe nền trên Client nhận được phản hồi bất đồng bộ. Đặt `soTimeout = 0` khi bắt đầu `startListening()` giúp socket không bị ngắt timeout trong lúc chờ người dùng giải mã thủ công 2 bước trên giao diện Server.
-3. **Hỏi:** Kích thước tối đa một gói `SUBMIT` trong hệ thống là bao nhiêu và tại sao giới hạn `n <= 2000`?
-   - **Đáp:** Giới hạn payload datagram IPv4 là `65,507` byte (`65,535 - 20 - 8`). Mỗi phân số dạng `"-99/99,"` tối đa 7 byte, nên `2000` phân số chiếm khoảng 14 KB, nằm gọn dưới ngưỡng `65,507` byte và tránh phân mảnh IP quá mức.
+3. **Hỏi:** Kích thước một gói `SUBMIT` với `n <= 2000` liên quan thế nào đến MTU 1.500 byte của Ethernet và trần 65.507 byte của UDP?
+   - **Đáp:** Trên mạng LAN/Ethernet chuẩn (MTU = `1.500` byte, tải trọng UDP không phân mảnh tối đa `1.472` byte), chỉ từ `n > ~210` phân số gói tin đã bị phân mảnh ở tầng IP (IP Fragmentation); tại `n = 2.000` (khoảng 13-14 KB) gói tách thành khoảng 10 mảnh IP. Còn trần kích thước tối đa `65.507` byte của một `DatagramPacket` IPv4 (`65.535 - 20 - 8`) phải tới khoảng `n ≈ 9.300` phân số mới chạm tới. Để mở rộng quy mô lớn mà vẫn tránh phân mảnh IP trên LAN, hướng phát triển là chia nhỏ lô ở tầng ứng dụng theo ngưỡng `<= 1.400` byte (khoảng 200 phân số/gói kèm `seq_no` và ACK).
 
 ### Nhóm câu hỏi cho Nguyễn Gia Huy (Mô hình `PhanSo`, `UdpProtocol` & Tổng quan)
 4. **Hỏi:** Nếu Client sinh phân số `-6/2` hoặc `4/8`, hệ thống có rút gọn thành `-3/1` hay `1/2` trước khi lưu CSDL không?

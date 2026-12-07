@@ -24,8 +24,8 @@ $SourcesFile = Join-Path $Root "out\sources.txt"
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllLines($SourcesFile, $JavaFiles, $Utf8NoBom)
 
-Write-Host "[BUILD] Compiling $($JavaFiles.Count) Java files with OpenJDK..."
-& javac -encoding UTF-8 -cp "lib/*" -d out "@$SourcesFile"
+Write-Host "[BUILD] Compiling $($JavaFiles.Count) Java files (--release 21)..."
+& javac --release 21 -encoding UTF-8 -cp "lib/*" -d out "@$SourcesFile"
 if ($LASTEXITCODE -ne 0) {
     throw "Compilation failed with exit code $LASTEXITCODE"
 }

@@ -485,6 +485,9 @@ public final class ClientFrame extends JFrame {
         setStatus(message.replace('\n', ' '), true);
         appendLog("PING thất bại: " + message.replace('\n', ' '));
         if (showModalDialogs) {
+            if (isShowing()) {
+                toFront();
+            }
             JOptionPane.showMessageDialog(this, message, "Không thể kết nối UDP Server", JOptionPane.ERROR_MESSAGE);
         }
     }

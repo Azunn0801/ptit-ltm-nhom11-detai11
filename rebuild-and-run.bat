@@ -11,8 +11,8 @@ mkdir "out"
     echo "!P!"
 )) > out\sources.txt
 
-echo [BUILD] Dang bien dich ma nguon trong src\ ...
-javac -encoding UTF-8 -cp "lib/*" -d out @out\sources.txt
+echo [BUILD] Dang bien dich ma nguon trong src\ (--release 21)...
+javac --release 21 -encoding UTF-8 -cp "lib/*" -d out @out\sources.txt
 if errorlevel 1 (
     echo.
     echo [ERROR] Bien dich that bai! Kiem tra loi cu phap Java o tren.

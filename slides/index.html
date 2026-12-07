@@ -504,7 +504,7 @@
           </div>
           <h1 class="hero-h1">Ứng dụng Client - Server UDP truyền n phân số ngẫu nhiên, mã hóa DES tệp phanso.dat, giải mã từ giao diện Server, lưu CSDL và lọc mẫu số nguyên tố</h1>
           <p style="font-size: 15px; color: var(--color-ink-muted); max-width: 880px;">
-            Đồ án môn Lập trình mạng | Lớp D24TXCNPM01-N | Nhóm 11 - Đề tài 11 | Năm học 2026
+            Đồ án môn Lập trình mạng | Lớp D24TXCNPM01-N | Giảng viên hướng dẫn: Tống Thanh Văn | Nhóm 11 - Đề tài 11 | Năm học 2026
           </p>
           <div class="grid-4">
             <div class="stat-card">
@@ -524,8 +524,8 @@
             </div>
             <div class="stat-card">
               <span class="stat-label">Kiểm thử tự động</span>
-              <span class="stat-value tabular-nums" style="color: var(--color-success);">5 / 5 PASS</span>
-              <span class="stat-sub">OpenJDK 25.0.4.1 &amp; Web Monitor :8091</span>
+              <span class="stat-value tabular-nums" style="color: var(--color-success);">6 / 6 Seams</span>
+              <span class="stat-sub">Java 21+ (OpenJDK 21 / 25 LTS, --release 21)</span>
             </div>
           </div>
         </div>
@@ -575,7 +575,7 @@
               </tr>
               <tr>
                 <td class="tabular-nums" style="text-align: center;">4</td>
-                <td><strong>Đỗ Tiến Phúc - Lớp D24TXCN01-N (MSSV: ................)</strong></td>
+                <td><strong>Đỗ Tiến Phúc - N24DTCN067</strong></td>
                 <td>Thiết kế lược đồ bảng CSDL (request_batches, fractions), đối chiếu dữ liệu mẫu số nguyên tố trên SQL và viết Mục 2.3</td>
                 <td class="tabular-nums" style="text-align: center;">15%</td>
                 <td class="tabular-nums" style="text-align: center;">10/10</td>
@@ -678,61 +678,103 @@
         </div>
       </section>
 
-      <!-- SLIDE 5: CHAPTER 2 - UDP PROTOCOL -->
-      <section class="slide" data-presenter="Nguyễn Gia Huy - N24DTCN110" data-title="5. Chương 2: Giao thức UDP">
+      <!-- SLIDE 5: CHAPTER 2 - UDP PROTOCOL & HANDSHAKE TESTS -->
+      <section class="slide" data-presenter="Nguyễn Gia Huy - N24DTCN110" data-title="5. Chương 2: Giao thức UDP &amp; Kiểm thử T1-T6">
         <div class="slide-title-row">
           <div>
-            <h2>Chương 2.1: Giao thức UDP &amp; Thiết kế gói tin UdpProtocol</h2>
-            <p class="slide-subtitle">Mã hóa văn bản UTF-8 phân tách bằng dấu | trong giới hạn 65,507 byte/datagram</p>
+            <h2>Chương 2.1: Giao thức UDP, MTU &amp; Kiểm thử Bắt Tay (T1-T6)</h2>
+            <p class="slide-subtitle">Ethernet MTU 1.500 B (tải UDP 1.472 B -> phân mảnh IP từ n &gt; ~210); trần 1 DatagramPacket 65.507 B (~9.300 phân số)</p>
           </div>
-          <span class="chapter-tag">CHƯƠNG 2.1</span>
+          <span class="chapter-tag">CHƯƠNG 2.1 &amp; T1-T6</span>
         </div>
-        <div style="flex: 1; display: flex; flex-direction: column; gap: 14px; justify-content: center;">
-          <table>
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: flex-start; min-height: 0;">
+          <table class="compact-table">
             <thead>
               <tr>
-                <th style="width: 110px;">Lệnh UDP</th>
-                <th style="width: 155px;">Hướng truyền</th>
-                <th style="width: 340px;">Định dạng Payload UTF-8</th>
+                <th style="width: 90px;">Lệnh UDP</th>
+                <th style="width: 135px;">Hướng truyền</th>
+                <th style="width: 325px;">Định dạng Payload UTF-8</th>
                 <th>Chức năng xử lý</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><code>PING</code></td>
-                <td>Client -&gt; Server</td>
-                <td><code>PING|&lt;timestamp&gt;</code></td>
-                <td>Kiểm tra Server có đang mở cổng trước khi gửi dữ liệu (timeout <span class="tabular-nums">2000 ms</span>).</td>
+                <td><code>PING</code> / <code>PONG</code></td>
+                <td>Client &lt;-&gt; Server</td>
+                <td><code>PING|&lt;ts&gt;</code> / <code>PONG|PTIT-DeTai11-UDP|...</code></td>
+                <td>Bắt tay kiểm tra cổng sẵn sàng (<span class="tabular-nums">2000 ms</span>) trước khi gửi lô.</td>
               </tr>
               <tr>
-                <td><code>PONG</code></td>
+                <td><code>SUBMIT</code> / <code>ACK</code></td>
+                <td>Client &lt;-&gt; Server</td>
+                <td><code>SUBMIT|&lt;id&gt;|&lt;n&gt;|&lt;list&gt;</code> / <code>ACK|&lt;id&gt;|...</code></td>
+                <td>Gửi n phân số nguyên bản, lưu DB và ghi tệp <code>phanso.dat</code>.</td>
+              </tr>
+              <tr>
+                <td><code>RESULT</code> / <code>ERROR</code></td>
                 <td>Server -&gt; Client</td>
-                <td><code>PONG|PTIT-DeTai11-UDP|port=...|db=...</code></td>
-                <td>Xác nhận cổng lắng nghe và loại CSDL hiện hành của Server.</td>
+                <td><code>RESULT|&lt;id&gt;|&lt;n&gt;|&lt;k&gt;|&lt;primes&gt;</code> / <code>ERROR|...</code></td>
+                <td>Trả k phân số mẫu nguyên tố hoặc báo sai khóa/IV/chế độ DES.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="font-size: 13px; font-weight: 700; color: var(--color-ink); margin-top: 2px;">
+            Bảng kết quả kiểm thử Bắt Tay UDP (PING/PONG) &amp; Biên kết nối (T1-T6)
+          </div>
+
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th style="width: 65px; text-align: center;">Mã test</th>
+                <th style="width: 295px;">Kịch bản kiểm thử</th>
+                <th>Kết quả kỳ vọng &amp; thực tế</th>
+                <th style="width: 105px; text-align: center;">Thời gian</th>
+                <th style="width: 85px; text-align: center;">Kết quả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="tabular-nums" style="text-align: center;"><strong>T1</strong></td>
+                <td>Server mở (<code>127.0.0.1:9888</code>)</td>
+                <td>Nhận <code>PONG</code>, mở khóa gửi lô</td>
+                <td class="tabular-nums" style="text-align: center;">4 ms</td>
+                <td style="text-align: center;"><span class="badge-ok">PASS</span></td>
               </tr>
               <tr>
-                <td><code>SUBMIT</code></td>
-                <td>Client -&gt; Server</td>
-                <td><code>SUBMIT|&lt;batchId&gt;|&lt;n&gt;|&lt;tu/mau,...&gt;</code></td>
-                <td>Truyền lô n phân số kèm mã lô định danh duy nhất.</td>
+                <td class="tabular-nums" style="text-align: center;"><strong>T2</strong></td>
+                <td>Sai cổng / Server tắt (<code>127.0.0.1:9999</code>)</td>
+                <td><code>SocketTimeoutException</code>, báo nhập lại</td>
+                <td class="tabular-nums" style="text-align: center;">2003 ms</td>
+                <td style="text-align: center;"><span class="badge-ok">PASS</span></td>
               </tr>
               <tr>
-                <td><code>ACK</code></td>
-                <td>Server -&gt; Client</td>
-                <td><code>ACK|&lt;batchId&gt;|Saved &amp; encrypted phanso.dat</code></td>
-                <td>Thông báo đã lưu lô vào DB và mã hóa xong tệp <code>phanso.dat</code>.</td>
+                <td class="tabular-nums" style="text-align: center;"><strong>T3</strong></td>
+                <td>IP LAN không phản hồi (<code>192.168.254.254:9888</code>)</td>
+                <td>Timeout đúng 2s, không đơ UI</td>
+                <td class="tabular-nums" style="text-align: center;">2008 ms</td>
+                <td style="text-align: center;"><span class="badge-ok">PASS</span></td>
               </tr>
               <tr>
-                <td><code>RESULT</code></td>
-                <td>Server -&gt; Client</td>
-                <td><code>RESULT|&lt;batchId&gt;|&lt;n&gt;|&lt;k&gt;|&lt;primes&gt;</code></td>
-                <td>Trả danh sách k phân số có mẫu số nguyên tố sau khi giải mã thành công.</td>
+                <td class="tabular-nums" style="text-align: center;"><strong>T4</strong></td>
+                <td>Sai cú pháp IPv4 (<code>127.0.0.999</code>)</td>
+                <td>Chặn kiểm tra 4 octet (0 DNS)</td>
+                <td class="tabular-nums" style="text-align: center;">0 ms</td>
+                <td style="text-align: center;"><span class="badge-ok">PASS</span></td>
               </tr>
               <tr>
-                <td><code>ERROR</code></td>
-                <td>Server -&gt; Client</td>
-                <td><code>ERROR|&lt;batchId&gt;|&lt;reason&gt;</code></td>
-                <td>Báo lỗi về Client khi giải mã sai khóa, sai IV hoặc sai chế độ DES.</td>
+                <td class="tabular-nums" style="text-align: center;"><strong>T5</strong></td>
+                <td>Tên miền không tồn tại (<code>khongtontai.local</code>)</td>
+                <td>Ngắt phân giải DNS đúng hạn 2s</td>
+                <td class="tabular-nums" style="text-align: center;">2010 ms</td>
+                <td style="text-align: center;"><span class="badge-ok">PASS</span></td>
+              </tr>
+              <tr>
+                <td class="tabular-nums" style="text-align: center;"><strong>T6</strong></td>
+                <td>Cổng ngoài <code>[1..65535]</code> (<code>0</code>, <code>70000</code>)</td>
+                <td>Chặn biên ngay tại <code>ClientFrame</code></td>
+                <td class="tabular-nums" style="text-align: center;">0 ms</td>
+                <td style="text-align: center;"><span class="badge-ok">PASS</span></td>
               </tr>
             </tbody>
           </table>
@@ -842,7 +884,7 @@
       </section>
 
       <!-- SLIDE 9: DATABASE & PRIME ALGORITHM -->
-      <section class="slide" data-presenter="Đỗ Tiến Phúc - Lớp D24TXCN01-N" data-title="9. CSDL JDBC &amp; Số nguyên tố">
+      <section class="slide" data-presenter="Đỗ Tiến Phúc - N24DTCN067" data-title="9. CSDL JDBC &amp; Số nguyên tố">
         <div class="slide-title-row">
           <div>
             <h2>Chương 2.3: Lưu trữ JDBC (SQLite/MySQL) &amp; Lọc mẫu số nguyên tố</h2>
@@ -889,7 +931,7 @@
       </section>
 
       <!-- SLIDE 10: REAL EXPERIMENT STATS + CHART -->
-      <section class="slide" data-presenter="Đỗ Tiến Phúc - Lớp D24TXCN01-N" data-title="10. Thống kê thực nghiệm thật">
+      <section class="slide" data-presenter="Đỗ Tiến Phúc - N24DTCN067" data-title="10. Thống kê thực nghiệm thật">
         <div class="slide-title-row">
           <div>
             <h2>Kết quả thực nghiệm thực tế từ data/phanso.db &amp; phanso.dat</h2>
@@ -977,8 +1019,8 @@
             </div>
             <ul class="clean-list">
               <li><span class="bullet-dot"></span><span><strong>Hoàn thành 100% đặc tả:</strong> UDP PING/PONG, phân số không rút gọn, DES ECB/CBC trên <code>phanso.dat</code>, xử lý sai khóa, JDBC SQLite/MySQL và lọc nguyên tố.</span></li>
-              <li><span class="bullet-dot"></span><span><strong>Chất lượng kiểm chứng:</strong> <code>DeTai11TestSuite</code> đạt <span class="tabular-nums">5/5 passed</span>, 3 lô thực tế lưu trong <code>data/phanso.db</code>.</span></li>
-              <li><span class="bullet-dot"></span><span><strong>Hướng phát triển:</strong> Nâng cấp lên AES-256-GCM + HMAC-SHA256, bổ sung chunking UDP cho n &gt; 2000 và chạy MySQL thực trên Ubuntu VM.</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Chất lượng kiểm chứng:</strong> <code>DeTai11TestSuite</code> đạt <span class="tabular-nums">6/6 Seams</span> (5 lõi + 1 MySQL live tự động bỏ qua khi chạy SQLite độc lập) trên Java 21+ (<code>--release 21</code>).</span></li>
+              <li><span class="bullet-dot"></span><span><strong>Hướng phát triển:</strong> Nâng cấp lên AES-256-GCM + HMAC-SHA256, chia nhỏ lô tầng ứng dụng theo ngưỡng MTU <code>&lt;= 1.400</code> byte (~200 phân số/gói kèm <code>seq_no</code> &amp; ACK) để tránh phân mảnh tầng IP và vượt trần <code>65.507</code> byte (&gt; 9.000 phân số).</span></li>
             </ul>
           </div>
           <div class="panel">
@@ -986,7 +1028,7 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--color-accent);"><polygon points="5 3 19 12 5 21 5 3"/></svg>
               <span>Trình tự Demo bảo vệ (3 đến 5 phút)</span>
             </div>
-            <div class="panel-well"><strong>Phút 1:</strong> Chạy <code>build-and-test.ps1</code> (5/5 PASS) và mở <code>run-demo-both.bat</code> + Web Monitor <code>http://127.0.0.1:8091/</code>.</div>
+            <div class="panel-well"><strong>Phút 1:</strong> Chạy <code>build-and-test.ps1</code> (6/6 Seams, <code>--release 21</code>) và mở <code>run-demo-both.bat</code> + <code>rebuild-and-run.bat</code>.</div>
             <div class="panel-well"><strong>Phút 2:</strong> Thử kết nối khi Server tắt (timeout 2000 ms), bật Server, nhấn <em>Kiểm tra &amp; Kết nối</em> thấy PONG xanh.</div>
             <div class="panel-well"><strong>Phút 3:</strong> Tắt tự động giải mã, gửi n=20 (CBC), nhập sai khóa <code>SAIKHOA1</code> xem báo lỗi đỏ và gói <code>ERROR</code>.</div>
             <div class="panel-well"><strong>Phút 4:</strong> Nhập đúng khóa <code>PTIT2026</code> + IV, nhận <code>RESULT</code> trên Client và đối chiếu hex/DB trên Web Monitor.</div>

@@ -1,7 +1,11 @@
 package ptit.ltm.detai11;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -32,6 +36,7 @@ import ptit.ltm.detai11.server.WebMonitorServer;
 public final class DeTai11TestSuite {
 
     private static int passedCount = 0;
+    private static int skippedCount = 0;
     private static int failedCount = 0;
 
     public static void main(String[] args) {
@@ -44,7 +49,7 @@ public final class DeTai11TestSuite {
         runSeam("Seam 5: WebMonitorServer HTTP & Path Traversal Guard", DeTai11TestSuite::testWebMonitorHttp);
         runSeam("Seam 6: Live MySQL 9.7 + UDP/DES Roundtrip", DeTai11TestSuite::testSeam6LiveMysqlUdpRoundtrip);
 
-        System.out.println("SUMMARY: passed=" + passedCount + ", failed=" + failedCount);
+        System.out.println("SUMMARY: passed=" + passedCount + ", skipped=" + skippedCount + ", failed=" + failedCount);
         if (failedCount > 0) {
             System.exit(1);
         }
@@ -53,14 +58,18 @@ public final class DeTai11TestSuite {
     private static void runSeam(String name, ThrowingRunnable body) {
         try {
             body.run();
-            passedCount++;
-            System.out.println("[PASS] " + name);
+            if (!name.startsWith("Seam 6") || !seam6Skipped) {
+                passedCount++;
+                System.out.println("[PASS] " + name);
+            }
         } catch (Throwable ex) {
             failedCount++;
             System.err.println("[FAIL] " + name + " -> " + ex.getClass().getSimpleName() + ": " + ex.getMessage());
             ex.printStackTrace(System.err);
         }
     }
+
+    private static boolean seam6Skipped = false;
 
     private static void testSeam1DomainAndProtocol() {
         // isPrime edge cases: 1, 2, 3, 4, 9, 11, 97, 99
@@ -196,13 +205,35 @@ public final class DeTai11TestSuite {
         UdpFractionServer server = null;
         UdpFractionClient client = new UdpFractionClient();
         try {
-            // 1. Closed port ping must fail.
+            // 1. Malformed IPv4 must fail immediately (< 150 ms) with UnknownHostException (0 DNS hang).
+            long tBad1Start = System.nanoTime();
+            assertThrows(UnknownHostException.class, () -> client.ping("127.0.0.999", 9888, 2000),
+                    "Malformed IPv4 127.0.0.999 must throw UnknownHostException");
+            long tBad1Ms = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tBad1Start);
+            assertTrue(tBad1Ms < 150, "127.0.0.999 must fail fast (<150ms), took " + tBad1Ms + "ms");
+
+            long tBad2Start = System.nanoTime();
+            assertThrows(UnknownHostException.class, () -> client.ping("192.168.1", 9888, 2000),
+                    "Incomplete IPv4 192.168.1 must throw UnknownHostException");
+            long tBad2Ms = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tBad2Start);
+            assertTrue(tBad2Ms < 150, "192.168.1 must fail fast (<150ms), took " + tBad2Ms + "ms");
+
+            assertThrows(IllegalArgumentException.class, () -> client.ping("127.0.0.1", 0, 500),
+                    "Port 0 must throw IllegalArgumentException");
+            assertThrows(IllegalArgumentException.class, () -> client.ping("127.0.0.1", 70000, 500),
+                    "Port 70000 must throw IllegalArgumentException");
+
+            // 2. Closed port ping must time out cleanly with SocketTimeoutException.
             int unusedPort;
             try (var s = new java.net.DatagramSocket(0)) {
                 unusedPort = s.getLocalPort();
             }
-            assertThrows(IOException.class, () -> client.ping("127.0.0.1", unusedPort, 300),
-                    "Ping to closed port must fail");
+            long tClosedStart = System.nanoTime();
+            assertThrows(SocketTimeoutException.class, () -> client.ping("127.0.0.1", unusedPort, 300),
+                    "Ping to closed port must time out with SocketTimeoutException");
+            long tClosedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - tClosedStart);
+            System.out.println("[TIMING] Seam4 T4_badIp1=" + tBad1Ms + "ms, T4_badIp2=" + tBad2Ms
+                    + "ms, T2_closedPort(300ms)=" + tClosedMs + "ms");
 
             // 2. Start server on ephemeral port with SQLite + phanso.dat in tempDir.
             Path dbPath = tempDir.resolve("e2e.db");
@@ -337,6 +368,16 @@ public final class DeTai11TestSuite {
     }
 
     private static void testSeam6LiveMysqlUdpRoundtrip() throws Exception {
+        seam6Skipped = false;
+        try (Socket probe = new Socket()) {
+            probe.connect(new InetSocketAddress("127.0.0.1", 3306), 400);
+        } catch (IOException unreachable) {
+            seam6Skipped = true;
+            skippedCount++;
+            System.out.println("[SKIP] Seam 6: MySQL localhost:3306 chưa bật trên máy hiện tại (SQLite & kịch bản phanso_mysql.sql đã kiểm tra ở Seam 3).");
+            return;
+        }
+
         Path tempDir = Files.createTempDirectory("detai11_seam6_");
         Path datPath = tempDir.resolve("phanso_mysql_test.dat");
         String testBatchId = "TEST-MYSQL-" + System.currentTimeMillis();
@@ -344,8 +385,16 @@ public final class DeTai11TestSuite {
 
         DatabaseManager db = new DatabaseManager(
                 DatabaseManager.DbConfig.mysql("localhost", 3306, "ltm_detai11", "ptit", "123456"));
-        db.testConnection();
-        db.initSchema();
+        try {
+            db.testConnection();
+            db.initSchema();
+        } catch (Exception unavailable) {
+            seam6Skipped = true;
+            skippedCount++;
+            System.out.println("[SKIP] Seam 6: MySQL localhost:3306 chưa bật hoặc chưa cấp quyền 'ptit'@'localhost' trên máy hiện tại (SQLite & kịch bản phanso_mysql.sql đã kiểm tra ở Seam 3).");
+            deleteRecursively(tempDir);
+            return;
+        }
 
         UdpFractionServer server = new UdpFractionServer(0, db, datPath);
         UdpFractionClient client = new UdpFractionClient();

@@ -6,10 +6,16 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import ptit.ltm.detai11.core.PhanSo;
@@ -30,7 +36,7 @@ public final class UdpFractionClient implements AutoCloseable {
     private Thread listenerThread;
     private volatile boolean listening;
 
-    public synchronized String ping(String host, int port, int timeoutMs) throws IOException {
+    public String ping(String host, int port, int timeoutMs) throws IOException {
         if (host == null || host.isBlank()) {
             throw new IllegalArgumentException("Địa chỉ máy chủ không được để trống.");
         }
@@ -43,11 +49,15 @@ public final class UdpFractionClient implements AutoCloseable {
 
         disconnect();
 
-        InetAddress resolved = InetAddress.getByName(host.trim());
+        long startNanos = System.nanoTime();
+        InetAddress resolved = resolveHostWithTimeout(host, timeoutMs);
+        long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
+        int receiveTimeoutMs = (int) Math.max(Math.min(timeoutMs, 500L), timeoutMs - elapsedMs);
+
         InetSocketAddress target = new InetSocketAddress(resolved, port);
         DatagramSocket newSocket = new DatagramSocket();
         try {
-            newSocket.setSoTimeout(timeoutMs);
+            newSocket.setSoTimeout(receiveTimeoutMs);
             byte[] pingBytes = UdpProtocol.buildPing(System.currentTimeMillis());
             DatagramPacket out = new DatagramPacket(pingBytes, pingBytes.length, target.getAddress(), target.getPort());
             newSocket.send(out);
@@ -62,8 +72,10 @@ public final class UdpFractionClient implements AutoCloseable {
             }
 
             newSocket.setSoTimeout(0);
-            this.socket = newSocket;
-            this.remoteAddress = target;
+            synchronized (this) {
+                this.socket = newSocket;
+                this.remoteAddress = target;
+            }
             return parsed.message();
         } catch (IOException ex) {
             newSocket.close();
@@ -71,6 +83,54 @@ public final class UdpFractionClient implements AutoCloseable {
         } catch (RuntimeException ex) {
             newSocket.close();
             throw new IOException("Gói tin phản hồi từ Server không hợp lệ: " + ex.getMessage(), ex);
+        }
+    }
+
+    private static InetAddress resolveHostWithTimeout(String rawHost, int timeoutMs) throws IOException {
+        String trimmed = rawHost.trim();
+        if (trimmed.matches("[0-9.]+")) {
+            String[] parts = trimmed.split("\\.", -1);
+            if (parts.length != 4) {
+                throw new UnknownHostException("Địa chỉ IPv4 không hợp lệ: " + trimmed);
+            }
+            byte[] octets = new byte[4];
+            for (int i = 0; i < 4; i++) {
+                if (parts[i].isEmpty() || parts[i].length() > 3) {
+                    throw new UnknownHostException("Địa chỉ IPv4 không hợp lệ: " + trimmed);
+                }
+                int val;
+                try {
+                    val = Integer.parseInt(parts[i]);
+                } catch (NumberFormatException ex) {
+                    throw new UnknownHostException("Địa chỉ IPv4 không hợp lệ: " + trimmed);
+                }
+                if (val < 0 || val > 255) {
+                    throw new UnknownHostException("Địa chỉ IPv4 không hợp lệ: " + trimmed);
+                }
+                octets[i] = (byte) val;
+            }
+            return InetAddress.getByAddress(trimmed, octets);
+        }
+
+        FutureTask<InetAddress> task = new FutureTask<>(() -> InetAddress.getByName(trimmed));
+        Thread resolver = new Thread(task, "udp-dns-resolve");
+        resolver.setDaemon(true);
+        resolver.start();
+        try {
+            return task.get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException ex) {
+            task.cancel(true);
+            throw new SocketTimeoutException("Quá thời gian phân giải tên miền (" + timeoutMs + " ms): " + trimmed);
+        } catch (InterruptedException ex) {
+            task.cancel(true);
+            Thread.currentThread().interrupt();
+            throw new IOException("Bị ngắt khi phân giải tên miền: " + trimmed, ex);
+        } catch (ExecutionException ex) {
+            Throwable cause = ex.getCause();
+            if (cause instanceof IOException ioEx) {
+                throw ioEx;
+            }
+            throw new UnknownHostException("Không phân giải được tên miền: " + trimmed);
         }
     }
 
